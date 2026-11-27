@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d32">
+  <meta name="description" content="Explore annual greenhouse gas emissions across countries, regional aggregates, industries and gas types.">
+  <title>{{ page_title }} · {{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=1">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="/static/js/app.js?v=1" defer></script>
+</head>
+<body data-page="{{ active_page }}">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="Greenhouse Insights home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">Greenhouse<br><strong>Insights</strong></span>
+      </a>
+
+      <div class="nav-section-label">Explore</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a class="nav-link {% if active_page == 'about' %}active{% endif %}" href="/">
+          <span class="nav-icon icon-overview" aria-hidden="true"></span><span>Overview</span>
+        </a>
+        <a class="nav-link {% if active_page == 'planet-heater' %}active{% endif %}" href="/planet-heater">
+          <span class="nav-icon icon-globe" aria-hidden="true"></span><span>Planet Heater</span>
+        </a>
+        <a class="nav-link {% if active_page == 'carbon-chronicles' %}active{% endif %}" href="/carbon-chronicles">
+          <span class="nav-icon icon-carbon" aria-hidden="true"></span><span>Carbon Chronicles</span>
+        </a>
+        <a class="nav-link {% if active_page == 'greener-faster' %}active{% endif %}" href="/greener-faster">
+          <span class="nav-icon icon-growth" aria-hidden="true"></span><span>Greener, Faster</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-rule"></div>
+        <div class="source-label">DATA SOURCE</div>
+        <a class="source-link" href="https://climatedata.imf.org/datasets/c8579761f19740dfbe4418b205654ddf/explore?showTable=true" target="_blank" rel="noopener noreferrer">
+          IMF Climate Data <span aria-hidden="true">↗</span>
+        </a>
+        <div class="sidebar-footnote">Annual greenhouse gas air emissions accounts</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-header">
+        <a class="brand compact" href="/">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-name">Greenhouse <strong>Insights</strong></span>
+        </a>
+        <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </header>
+
+      <div class="content-wrap">
+        <div class="page-heading">
+          <div>
+            <h1>{{ page_title }}</h1>
+            <p class="page-description">{{ page_description }}</p>
+          </div>
+          <div class="dataset-indicator" id="dataset-indicator"><span class="indicator-dot"></span><span>Checking dataset</span></div>
+        </div>
+
+        <section id="dataset-notice" class="dataset-notice" hidden aria-live="polite">
+          <div class="notice-symbol" aria-hidden="true">!</div>
+          <div>
+            <h2>Dataset required</h2>
+            <p id="dataset-notice-message">Add your data.csv file to the project root to populate the dashboard.</p>
+            <p class="notice-help">Required columns: <code>Year</code>, <code>Country</code> (or <code>Region</code>), <code>Gas Type</code>, <code>Industry</code>, <code>Total</code>. The <code>Unit</code> column sets the displayed measurement unit when provided.</p>
+          </div>
+        </section>
+
+        {% if active_page == 'about' %}
+          <section class="overview-hero">
+            <div class="overview-copy">
+              <h2>Make the numbers<br><em>mean something.</em></h2>
+              <p>Explore how greenhouse gas emissions are distributed across countries and regional aggregates, which industries contribute most, and how those patterns are changing over time.</p>
+              <a class="primary-action" href="/planet-heater">Explore the data <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+              <div class="planet"><div class="planet-land land-one"></div><div class="planet-land land-two"></div><div class="planet-land land-three"></div><div class="planet-glow"></div></div>
+              <div class="orbit-dot dot-one"></div><div class="orbit-dot dot-two"></div><div class="orbit-dot dot-three"></div>
+              <div class="hero-art-caption">A changing climate.<br><strong>Measurable signals.</strong></div>
+            </div>
+          </section>
+
+          <section class="overview-stats" id="overview-stats" hidden>
+            <div class="overview-stat"><span class="stat-label">DATA YEARS</span><strong id="overview-years">—</strong></div>
+            <div class="overview-stat"><span class="stat-label">COUNTRIES / REGIONS</span><strong id="overview-regions">—</strong></div>
+            <div class="overview-stat"><span class="stat-label">INDUSTRIES</span><strong id="overview-industries">—</strong></div>
+            <div class="overview-stat"><span class="stat-label">OBSERVATIONS</span><strong id="overview-rows">—</strong></div>
+          </section>
+
+          <section class="explore-section">
+            <div class="section-heading">
+              <div><h2>Follow the emissions story</h2></div>
+              <span class="section-aside">Choose an analysis</span>
+            </div>
+            <div class="explore-grid">
+              <a class="explore-card card-planet" href="/planet-heater">
+                <div class="explore-card-top"><span class="card-arrow">↗</span></div>
+                <div class="mini-visual mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <h3>Planet Heater</h3><p>Compare emissions by region and industry, then trace how they move and change.</p>
+              </a>
+              <a class="explore-card card-carbon" href="/carbon-chronicles">
+                <div class="explore-card-top"><span class="card-arrow">↗</span></div>
+                <div class="mini-visual mini-area" aria-hidden="true"><i></i><i></i><i></i></div>
+                <h3>Carbon Chronicles</h3><p>Track CO₂ trends and see how the scale and rate of change differ.</p>
+              </a>
+              <a class="explore-card card-progress" href="/greener-faster">
+                <div class="explore-card-top"><span class="card-arrow">↗</span></div>
+                <div class="mini-visual mini-heat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <h3>Greener, Faster</h3><p>Compare progress and identify where emissions are falling or rising.</p>
+              </a>
+            </div>
+          </section>
+
+          <section class="source-note">
+            <div class="source-note-mark" aria-hidden="true">↗</div>
+            <div><h3>Annual greenhouse gas air emissions accounts</h3><p>The analysis is designed around annual emissions by activity and country or regional aggregate. Figures and trends are calculated from the dataset supplied with this application.</p></div>
+            <a href="https://climatedata.imf.org/datasets/c8579761f19740dfbe4418b205654ddf/explore?showTable=true" target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a>
+          </section>
+        {% else %}
+          <section class="filter-panel" id="filter-panel" aria-label="Dashboard filters">
+            <div class="filter-panel-heading"><span class="filter-title">Refine the view</span><button type="button" id="reset-filters" class="text-button">Reset filters</button></div>
+            <div class="filter-controls" id="filter-controls"></div>
+            <div class="filter-footnote" id="filter-footnote">Charts update when filters change. Avoid selecting an aggregate group and its constituent countries together, as this can double-count emissions.</div>
+          </section>
+
+          <section class="metric-grid" id="metric-grid" aria-label="Selected data summary">
+            <div class="metric-card"><span class="metric-label">TOTAL EMISSIONS</span><strong id="metric-total">—</strong><span class="metric-foot">Emissions units · selected view</span></div>
+            <div class="metric-card"><span class="metric-label">COUNTRIES / REGIONS</span><strong id="metric-regions">—</strong><span class="metric-foot">Included in this view</span></div>
+            <div class="metric-card"><span class="metric-label">INDUSTRIES</span><strong id="metric-industries">—</strong><span class="metric-foot">Included in this view</span></div>
+            <div class="metric-card"><span class="metric-label">YEAR RANGE</span><strong id="metric-years">—</strong><span class="metric-foot">Available observations</span></div>
+          </section>
+
+          <section id="chart-grid" class="chart-grid" aria-live="polite">
+            <div class="chart-loading"><span class="loading-ring"></span><span>Preparing the analysis…</span></div>
+          </section>
+
+          <section class="policy-panel" id="policy-panel">
+            <div class="policy-copy"><h2>Policy Assistant</h2><p>Generate three practical recommendations using the current filters and emissions summary.</p></div>
+            <div class="policy-action"><button type="button" class="secondary-action" id="generate-insights">Generate recommendations <span aria-hidden="true">→</span></button><span class="policy-hint">Uses the configured Gemini API key</span></div>
+            <div class="insight-result" id="insight-result" hidden aria-live="polite"></div>
+          </section>
+        {% endif %}
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

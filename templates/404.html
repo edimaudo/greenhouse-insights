@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d32">
+  <title>Page not found · {{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=1">
+</head>
+<body class="not-found-body">
+  <main class="not-found-shell">
+    <a class="brand not-found-brand" href="/">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-name">Greenhouse<br><strong>Insights</strong></span>
+    </a>
+    <div class="not-found-content">
+      <div class="not-found-art" aria-hidden="true"><span>4</span><div class="not-found-orbit"></div><span>4</span></div>
+      <h1>This path has<br><em>gone off course.</em></h1>
+      <p>The page you requested doesn't exist or may have moved. Return to the overview to continue exploring the emissions data.</p>
+      <a class="primary-action" href="/">Back to overview <span aria-hidden="true">→</span></a>
+      <div class="not-found-path">Requested address: <code>{{ requested_path }}</code></div>
+    </div>
+  </main>
+</body>
+</html>
